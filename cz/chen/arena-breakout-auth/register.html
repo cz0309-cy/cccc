@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>注册 - 暗区突围</title>
+<style>
+:root{
+  --bg:#0b0d0f;
+  --panel:rgba(18,22,25,.93);
+  --line:rgba(255,255,255,.10);
+  --txt:#e9ecea;
+  --muted:#8b9296;
+  --accent:#ff6b1a;
+  --accent2:#ffb454;
+  --err:#ff4d4f;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",Arial,sans-serif;
+  color:var(--txt);
+  background:var(--bg);
+  min-height:100vh;
+  overflow-x:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:110px 20px 70px;
+}
+/* ---------- 背景 ---------- */
+.bg{position:fixed;inset:0;z-index:-2;
+  background:
+    radial-gradient(1000px 620px at 12% 18%,rgba(255,107,26,.11),transparent 62%),
+    radial-gradient(900px 700px at 88% 82%,rgba(70,92,102,.20),transparent 62%),
+    linear-gradient(155deg,#101416 0%,#090b0d 55%,#131719 100%);
+}
+.bg::before{content:"";position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 20%,transparent 88%);
+  mask-image:radial-gradient(circle at 50% 50%,#000 20%,transparent 88%);
+}
+.bg::after{content:"";position:absolute;inset:0;opacity:.45;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 5px);
+}
+.deco{position:fixed;z-index:-1;pointer-events:none;opacity:.5}
+.deco.ring{width:620px;height:620px;left:-180px;top:50%;transform:translateY(-50%);
+  border:1px solid rgba(255,107,26,.14);border-radius:50%;
+  box-shadow:0 0 0 70px rgba(255,107,26,.025),0 0 0 140px rgba(255,107,26,.018);}
+.deco.ring::after{content:"";position:absolute;inset:70px;border:1px dashed rgba(255,255,255,.07);border-radius:50%}
+.deco.cross{width:180px;height:180px;right:6%;bottom:8%;opacity:.35}
+.deco.cross::before,.deco.cross::after{content:"";position:absolute;background:rgba(255,255,255,.16)}
+.deco.cross::before{left:50%;top:0;width:1px;height:100%}
+.deco.cross::after{top:50%;left:0;height:1px;width:100%}
+.deco.word{position:fixed;right:4%;top:44%;z-index:-1;font-size:clamp(80px,13vw,200px);font-weight:900;
+  letter-spacing:14px;color:rgba(255,255,255,.022);white-space:nowrap;pointer-events:none;user-select:none}
+/* ---------- 顶栏 ---------- */
+.brand{position:fixed;top:26px;left:38px;display:flex;align-items:center;gap:12px;z-index:5}
+.brand svg{width:38px;height:38px;filter:drop-shadow(0 0 10px rgba(255,107,26,.45))}
+.brand b{display:block;font-size:20px;letter-spacing:4px;font-weight:800}
+.brand small{display:block;font-size:9px;letter-spacing:3.4px;color:var(--muted);margin-top:2px}
+.top-links{position:fixed;top:32px;right:38px;z-index:5;display:flex;gap:24px}
+.top-links a{color:var(--muted);font-size:12px;text-decoration:none;letter-spacing:1px;transition:.2s}
+.top-links a:hover{color:var(--accent2)}
+/* ---------- 卡片 ---------- */
+.card{
+  position:relative;width:min(430px,94vw);
+  background:var(--panel);
+  border:1px solid var(--line);
+  padding:34px 40px 28px;
+  clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));
+  backdrop-filter:blur(16px);
+  box-shadow:0 30px 80px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.05);
+  animation:rise .6s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.card::before{content:"";position:absolute;top:0;left:0;width:120px;height:3px;background:linear-gradient(90deg,var(--accent),transparent)}
+.card::after{content:"";position:absolute;bottom:0;right:0;width:90px;height:2px;background:linear-gradient(270deg,var(--accent),transparent)}
+.card-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:26px}
+.card-head h1{font-size:27px;letter-spacing:5px;font-weight:800}
+.card-head span{font-size:10px;letter-spacing:2.6px;color:var(--accent);opacity:.85}
+/* ---------- 表单 ---------- */
+.field{position:relative;margin-bottom:14px}
+.field>label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px;letter-spacing:1px}
+.input-wrap{position:relative;display:flex;align-items:center;border:1px solid var(--line);
+  background:rgba(255,255,255,.035);transition:.2s}
+.input-wrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,107,26,.12);background:rgba(255,255,255,.055)}
+.input-wrap>svg{width:17px;height:17px;margin-left:14px;flex:none;fill:none;stroke:var(--muted);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:.2s}
+.input-wrap:focus-within>svg{stroke:var(--accent)}
+.input-wrap input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--txt);
+  padding:12px 12px;font-size:14px;font-family:inherit;letter-spacing:.5px}
+.input-wrap input::placeholder{color:#5c6367}
+.eye{background:none;border:0;cursor:pointer;padding:9px 12px;display:flex;color:var(--muted);transition:.2s}
+.eye:hover,.eye.active{color:var(--accent)}
+.eye svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.captcha-img{flex:none;display:block;width:118px;height:38px;margin-right:5px;object-fit:cover;
+  border:1px solid rgba(255,107,26,.35);background:#15191c;cursor:pointer;transition:.2s}
+.captcha-img:hover{border-color:var(--accent);filter:brightness(1.15)}
+.err{color:var(--err);font-size:12px;margin-top:5px}
+.field.has-err .input-wrap{border-color:var(--err)}
+.field.has-err .input-wrap>svg{stroke:var(--err)}
+.agree-row{display:flex;align-items:flex-start;gap:9px;margin:16px 0 20px;font-size:12px;color:var(--muted);line-height:1.6}
+.check{appearance:none;width:15px;height:15px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;position:relative;transition:.2s;flex:none;margin-top:2px}
+.check:checked{background:var(--accent);border-color:var(--accent)}
+.check:checked::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #1a120b;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.agree-row a{color:var(--accent2);text-decoration:none}
+.agree-err{color:var(--err);font-size:12px;margin:-12px 0 12px;min-height:0}
+.btn{width:100%;height:48px;border:0;cursor:pointer;font-family:inherit;font-size:15px;font-weight:800;
+  letter-spacing:5px;color:#1b120a;background:linear-gradient(100deg,var(--accent),var(--accent2));
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+  transition:.2s;position:relative;overflow:hidden}
+.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-25deg);transition:.55s}
+.btn:hover::after{left:120%}
+.foot{text-align:center;margin-top:22px;font-size:13px;color:var(--muted)}
+.foot a{color:var(--accent2);text-decoration:none;font-weight:700;margin-left:6px;transition:.2s}
+.foot a:hover{text-shadow:0 0 12px rgba(255,180,84,.6)}
+.foot a::after{content:" →"}
+.legal{position:fixed;bottom:20px;left:0;right:0;text-align:center;color:#565d61;font-size:11px;letter-spacing:.5px;z-index:2}
+.legal span{display:inline-block;border:1px solid #3c4246;padding:1px 6px;margin:0 8px;color:#7b8286}
+.toast{position:fixed;top:26px;left:50%;transform:translate(-50%,-16px);z-index:99;
+  background:rgba(20,24,27,.97);border:1px solid var(--line);border-left:3px solid var(--accent);
+  padding:12px 22px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:640px){
+  .brand{left:20px;top:18px}.brand b{font-size:17px}
+  .top-links{right:20px;top:24px;gap:14px}
+  .card{padding:28px 24px 22px}.card-head h1{font-size:23px}
+  .deco.word{display:none}
+}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="deco ring"></div>
+<div class="deco cross"></div>
+<div class="deco word">RECRUIT</div>
+
+<header class="brand">
+  <svg viewBox="0 0 48 48" aria-hidden="true">
+    <path d="M24 2 44 12v20L24 46 4 32V12Z" fill="none" stroke="#ff6b1a" stroke-width="2"/>
+    <path d="M14 30 30 14M18 34l16-16" stroke="#ff6b1a" stroke-width="2.5" stroke-linecap="square"/>
+    <path d="M4 12 24 22 44 12" fill="none" stroke="#ffb454" stroke-width="1.4" opacity=".7"/>
+  </svg>
+  <div><b>暗区突围</b><small>ARENA BREAKOUT</small></div>
+</header>
+<nav class="top-links">
+  <a href="#">官方网站</a><a href="#">客服支持</a><a href="#">用户协议</a>
+</nav>
+
+<main class="card">
+  <div class="card-head"><h1>注册账号</h1><span>REGISTER / 02</span></div>
+
+  <form id="registerForm" novalidate>
+    <div class="field">
+      <label for="account">账号</label>
+      <div class="input-wrap">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.7-4 3.7-6 7.5-6s6.8 2 7.5 6"/></svg>
+        <input id="account" type="text" placeholder="请输入账号" autocomplete="username">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="regPassword">密码</label>
+      <div class="input-wrap">
+        <svg viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="10" rx="1.2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <input id="regPassword" type="password" placeholder="6-20 位字母或数字" autocomplete="new-password">
+        <button class="eye" type="button" data-toggle="regPassword" aria-label="显示密码">
+          <svg viewBox="0 0 24 24"><path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="confirmPassword">确认密码</label>
+      <div class="input-wrap">
+        <svg viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="10" rx="1.2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <input id="confirmPassword" type="password" placeholder="再次输入密码" autocomplete="new-password">
+        <button class="eye" type="button" data-toggle="confirmPassword" aria-label="显示密码">
+          <svg viewBox="0 0 24 24"><path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="code">验证码</label>
+      <div class="input-wrap">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 10v4M12 10v4M16 10v4"/></svg>
+        <input id="code" type="text" placeholder="请输入右侧图片验证码" maxlength="5" autocomplete="off">
+        <img class="captcha-img" id="captchaImg" alt="点击刷新验证码" title="点击刷新">
+      </div>
+    </div>
+
+    <div class="agree-row">
+      <input type="checkbox" id="agree" class="check">
+      <span>我已阅读并同意 <a href="#">《用户协议》</a> 与 <a href="#">《隐私政策》</a>，并确认已满 16 周岁。</span>
+    </div>
+    <div class="agree-err" id="agreeErr"></div>
+
+    <button class="btn" type="submit">注 册</button>
+  </form>
+
+  <p class="foot">已有账号？<a href="login.html">返回登录</a></p>
+</main>
+
+<div class="legal">© 2026 暗区突围 · 本页面为演示作品　<span>16+</span></div>
+<div class="toast" id="toast"></div>
+
+<script>
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
+}
+function setErr(el,msg){
+  const wrap=el.closest('.field');
+  let e=wrap.querySelector('.err');
+  if(!e){e=document.createElement('div');e.className='err';wrap.appendChild(e);}
+  e.textContent=msg;wrap.classList.add('has-err');
+}
+function clearErr(el){
+  const wrap=el.closest('.field');
+  wrap.classList.remove('has-err');
+  const e=wrap.querySelector('.err');if(e)e.remove();
+}
+document.querySelectorAll('[data-toggle]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const i=document.getElementById(btn.dataset.toggle);
+    const show=i.type==='password';
+    i.type=show?'text':'password';
+    btn.classList.toggle('active',show);
+    btn.setAttribute('aria-label',show?'隐藏密码':'显示密码');
+  });
+});
+document.querySelectorAll('input').forEach(i=>{
+  i.addEventListener('input',()=>{
+    if(i.id==='agree')return;
+    clearErr(i);
+    document.getElementById('agreeErr').textContent='';
+  });
+});
+const captchaImg=document.getElementById('captchaImg');
+const CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+let captchaAnswer='';
+function refreshCaptcha(){
+  let answer='';
+  for(let i=0;i<5;i++)answer+=CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)];
+  captchaAnswer=answer;
+  const canvas=document.createElement('canvas');
+  canvas.width=118;canvas.height=38;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#15191c';ctx.fillRect(0,0,118,38);
+  ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=1;
+  for(let x=0;x<118;x+=12){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,38);ctx.stroke();}
+  for(let y=0;y<38;y+=12){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(118,y);ctx.stroke();}
+  const palette=['#ff6b1a','#ffb454','#e9ecea','#b9c0c4'];
+  ctx.globalAlpha=.28;
+  for(let i=0;i<4;i++){
+    ctx.strokeStyle=palette[Math.floor(Math.random()*palette.length)];
+    ctx.beginPath();
+    ctx.moveTo(Math.random()*118,Math.random()*38);
+    ctx.lineTo(Math.random()*118,Math.random()*38);
+    ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  ctx.font='bold 21px "Microsoft YaHei", Arial';
+  ctx.textBaseline='middle';
+  for(let i=0;i<answer.length;i++){
+    ctx.save();
+    ctx.translate(13+i*21,19+(Math.random()*6-3));
+    ctx.rotate((Math.random()*30-15)*Math.PI/180);
+    ctx.fillStyle=palette[Math.floor(Math.random()*palette.length)];
+    ctx.fillText(answer[i],0,0);
+    ctx.restore();
+  }
+  ctx.fillStyle='rgba(255,255,255,.18)';
+  for(let i=0;i<20;i++)ctx.fillRect(Math.random()*118,Math.random()*38,1.5,1.5);
+  captchaImg.src=canvas.toDataURL('image/png');
+}
+captchaImg.addEventListener('click',refreshCaptcha);
+refreshCaptcha();
+document.getElementById('registerForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  const account=document.getElementById('account');
+  const code=document.getElementById('code');
+  const pwd=document.getElementById('regPassword');
+  const confirm=document.getElementById('confirmPassword');
+  const agree=document.getElementById('agree');
+  let ok=true;
+  const name=account.value.trim();
+  if(!name){setErr(account,'请输入账号');ok=false;}
+  else if(name.length<2||name.length>20){setErr(account,'账号需为 2-20 个字符');ok=false;}
+  if(!code.value.trim()){setErr(code,'请输入验证码');ok=false;}
+  else if(code.value.trim().toUpperCase()!==captchaAnswer.toUpperCase()){
+    setErr(code,'验证码不正确');code.value='';refreshCaptcha();ok=false;
+  }
+  if(pwd.value.length<6||pwd.value.length>20){setErr(pwd,'密码需为 6-20 位');ok=false;}
+  if(confirm.value!==pwd.value){setErr(confirm,'两次输入的密码不一致');ok=false;}
+  if(!agree.checked){document.getElementById('agreeErr').textContent='请先阅读并同意用户协议';ok=false;}
+  if(!ok)return;
+  toast('注册成功，即将跳转登录页');
+  setTimeout(()=>{location.href='login.html';},1500);
+});
+</script>
+</body>
+</html>

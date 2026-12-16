@@ -1,0 +1,31 @@
+给下一次的我（电脑重置后请先读这个，不要重新全项目探索）：
+
+【项目】C:\Users\Administrator\Desktop\cz
+  - chen/          前端 Vue3 + Vite，端口 5173
+  - springBootTest/ 后端 Spring Boot 3.4.5，端口 8081
+  - MySQL 8.0 已安装且在跑：localhost:3306，root/123456，库 arena_breakout_db
+  - 账号：admin / 123456（管理员），tiga / 123456
+
+【最快启动】双击根目录下的 start.bat（已 GBK 编码、脚本内全部相对路径）
+  它会自动做 4 件事，不需要你手工逐步执行：
+  1. 若 springBootTest\.mvn\wrapper\maven-wrapper.properties 丢失则重建（Maven 3.9.9）
+  2. 若数据库 arena_breakout_db 不存在，用
+       mysql --default-character-set=utf8mb4 < sql\init.sql
+     初始化。坑：不带 utf8mb4 会在 rarity 默认值 '普通' 上报 ERROR 1067。
+  3. 若 chen\node_modules 不存在，执行 npm ci（依据 package-lock.json；不依赖旧 node_modules）
+  4. 新窗口分别启动后端/前端；后端用 mvnw spring-boot:run 从 src 重编译到 target
+     （不依赖旧 target）。启动后浏览器打开 http://localhost:5173
+
+【停止】双击根目录下的 stop.bat（按端口 8081/5173 杀进程，不动 MySQL 服务）
+
+【重置后前置条件检查，只看这几条，不要扫全项目】
+  - java -version → 17 或更高（当前 21）
+  - node -v / npm -v → 当前 22 / 10
+  - netstat 看 3306 是否 LISTENING；不在就 net start MySQL80
+  - ~/.m2/repository 有依赖缓存（当前约 763MB）；若被清空需联网重下
+  - 若脚本报错，先看两个新弹出的窗口，再看 springBootTest\log\xx.log
+
+【已修复过的坑，别重复踩】
+  - mvnw.cmd 依赖 .mvn/wrapper/maven-wrapper.properties，原来缺失导致 wrapper 直接失败 → 已补
+  - 数据库原来不存在 → 已用 init.sql 初始化；注意 utf8mb4 参数
+  - node_modules / target 每次会被删除 → 脚本会自动重建，启动前不要引用这两个目录里的内容
